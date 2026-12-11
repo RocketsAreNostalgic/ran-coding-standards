@@ -92,14 +92,14 @@ A consumer can install the package from a root that keeps Composer's default sta
 }
 ```
 
-Composer ignores dependency packages' `minimum-stability` and `config.allow-plugins` settings. The distributable package therefore has only stable unconditional dependencies. A consumer using `RANWordPress`, `RANWordPressPlugin`, or `RANWordPressLibrary` must explicitly require the exact reviewed PHPCompatibility generation above in its root development dependencies, or deliberately adopt an equivalent later stable generation after review. The consumer root must also grant `dealerdirect/phpcodesniffer-composer-installer` permission itself.
+Composer ignores dependency packages' `minimum-stability` and `config.allow-plugins` settings. The distributable package therefore has only stable unconditional dependencies and declares Composer `suggest` metadata for the `PHPCompatibilityWP` stack (`phpcompatibility/php-compatibility`, `phpcompatibility/phpcompatibility-paragonie`, and `phpcompatibility/phpcompatibility-wp`) until stable `PHPCompatibilityWP` 3.x can move into `require`. A consumer using `RANWordPress`, `RANWordPressPlugin`, or `RANWordPressLibrary` must explicitly require the exact reviewed PHPCompatibility generation above in its root development dependencies, or deliberately adopt an equivalent later stable generation after review. The consumer root must also grant `dealerdirect/phpcodesniffer-composer-installer` permission itself.
 
 ## Consumer responsibilities
 
 A consumer remains responsible for its actual project contract, including:
 
 - `minimum_wp_version`;
-- PHPCompatibility `testVersion` matching its declared PHP support;
+- PHPCompatibility `testVersion` matching its declared PHP support (`RANWordPress` includes `RANWordPress.Compatibility.RequireTestVersion`, which fails with a blocking non-fixable error `RANWordPress.Compatibility.RequireTestVersion.Missing` whenever `testVersion` is unset or empty so PHP version checks cannot be silently disabled);
 - namespace/global prefixes;
 - text domain;
 - source and generated/vendor paths;
@@ -204,7 +204,7 @@ composer install --no-interaction
 composer check
 ```
 
-`composer check` performs strict Composer validation, proves stable-root consumer installation without transitive alpha dependencies, verifies every exported PHPCS standard resolves with active inheritance and no consumer configuration (including repository-owned referenced XML rulesets), and runs positive and negative behavioral fixtures through both public WordPress profiles.
+`composer check` performs strict Composer validation, proves both stable-only (verifying `suggest` metadata, explicit `RANWordPress` missing-dependency failure, and opt-in sniffs without transitive alpha dependencies) and `RANWordPress` consumer-root installations (with the suggested `PHPCompatibilityWP` stack, missing-`testVersion` guard, and PHPCompatibilityWP enforcement), verifies every exported PHPCS standard resolves with active inheritance and no consumer configuration (including repository-owned referenced XML rulesets), and runs positive and negative behavioral fixtures through both public WordPress profiles.
 
 CI also installs `tests/consumer.json` as a fresh WordPress consumer root, without a lockfile or inherited Composer home. This tests the documented root-level alpha requirements and plugin permission against an archive of the exact checked-out revision, then verifies registration of all four standards. Its `dev-under-test` version and path repository are test-only, not release configuration.
 

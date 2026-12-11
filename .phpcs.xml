@@ -13,6 +13,7 @@
             <property name="prefixes" type="array">
                 <element value="RANOwnedMethods"/>
                 <element value="RANSecurity"/>
+                <element value="RANWordPress"/>
                 <element value="ran_coding_standards"/>
             </property>
         </properties>

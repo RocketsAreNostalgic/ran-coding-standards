@@ -24,7 +24,7 @@ $rulesets = array(
 
 $required_rules = array(
 	'RAN'                 => array( 'Generic.PHP.Syntax' ),
-	'RANWordPress'        => array( 'RAN', 'PHPCompatibilityWP', 'WordPress-Extra' ),
+	'RANWordPress'        => array( 'RAN', 'PHPCompatibilityWP', 'RANWordPress.Compatibility.RequireTestVersion', 'WordPress-Extra' ),
 	'RANWordPressPlugin'  => array( 'RANWordPress' ),
 	'RANWordPressLibrary' => array( 'RANWordPress' ),
 	'RANOwnedMethods'     => array( 'RANOwnedMethods.NamingConventions.ValidMethodName' ),
@@ -245,19 +245,23 @@ if ( ! mkdir( $tmp ) && ! is_dir( $tmp ) ) {
 }
 
 $fixtures = array(
-	'alignment'      => $tmp . '/alignment.php',
-	'valid'          => $tmp . '/valid.php',
-	'syntaxInvalid'  => $tmp . '/syntax-invalid.php',
-	'wordpress'      => $tmp . '/ran-shared-profile-fixture.php',
-	'compatInvalid'  => $tmp . '/compatibility-invalid.php',
-	'prefixInvalid'  => $tmp . '/prefix-invalid.php',
-	'pluginRuleset'  => $tmp . '/plugin-ruleset.xml',
-	'libraryRuleset' => $tmp . '/library-ruleset.xml',
-	'ownedMethods'   => $tmp . '/owned-methods.php',
-	'securityPcre'   => $tmp . '/security-pcre.php',
-	'exception'      => $tmp . '/exception.php',
-	'output'         => $tmp . '/output.php',
-	'native'         => $tmp . '/native.php',
+	'alignment'          => $tmp . '/alignment.php',
+	'valid'              => $tmp . '/valid.php',
+	'syntaxInvalid'      => $tmp . '/syntax-invalid.php',
+	'wordpress'          => $tmp . '/ran-shared-profile-fixture.php',
+	'compatInvalid'      => $tmp . '/compatibility-invalid.php',
+	'compatPhp83'        => $tmp . '/compatibility-php83.php',
+	'multiTag'           => $tmp . '/multi-tag.php',
+	'shortEcho'          => $tmp . '/short-echo.php',
+	'prefixInvalid'      => $tmp . '/prefix-invalid.php',
+	'pluginRuleset'      => $tmp . '/plugin-ruleset.xml',
+	'libraryRuleset'     => $tmp . '/library-ruleset.xml',
+	'testVersionRuleset' => $tmp . '/test-version-ruleset.xml',
+	'ownedMethods'       => $tmp . '/owned-methods.php',
+	'securityPcre'       => $tmp . '/security-pcre.php',
+	'exception'          => $tmp . '/exception.php',
+	'output'             => $tmp . '/output.php',
+	'native'             => $tmp . '/native.php',
 );
 
 register_shutdown_function(
@@ -371,6 +375,28 @@ namespace RANFixture;
 get_debug_type( true );
 PHP
 	,
+	'compatPhp83'   => <<<'PHP'
+<?php
+/**
+ * PHP 8.3 compatibility-negative fixture.
+ *
+ * @package RANFixture
+ */
+
+namespace RANFixture;
+
+/**
+ * Representative PHP 8.3 typed constant fixture.
+ */
+final class TypedConstantFixture {
+	public const string VALUE = 'ok';
+}
+
+json_validate( 'null' );
+PHP
+	,
+	'multiTag'      => "<?php\n\$first = 1;\n?>\n<?php\n\$second = 2;\n",
+	'shortEcho'     => "<?= 'ok'; ?>\n",
 	'prefixInvalid' => <<<'PHP'
 <?php
 /**
@@ -430,9 +456,13 @@ foreach ( array(
 	}
 }
 
-$run_phpcs = static function ( string $standard, string $fixture, bool $hide_warnings = false ) use ( $phpcs ): array {
+$run_phpcs = static function ( string $standard, string $fixture, bool $hide_warnings = false, array $extra_args = array() ) use ( $phpcs ): array {
 	$output  = array();
-	$command = escapeshellarg( $phpcs ) . ( $hide_warnings ? ' -n' : '' ) . ' --report=json --standard=' . escapeshellarg( $standard ) . ' ' . escapeshellarg( $fixture ) . ' 2>&1';
+	$command = escapeshellarg( $phpcs ) . ( $hide_warnings ? ' -n' : '' ) . ' --report=json --standard=' . escapeshellarg( $standard );
+	foreach ( $extra_args as $extra_arg ) {
+		$command .= ' ' . escapeshellarg( (string) $extra_arg );
+	}
+	$command .= ' ' . escapeshellarg( $fixture ) . ' 2>&1';
 	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- Run the selected local checker or isolated Composer consumer proof as a CLI subprocess.
 	exec( $command, $output, $command_status );
 
@@ -542,6 +572,125 @@ foreach ( array( 'pluginRuleset', 'libraryRuleset' ) as $profile_ruleset ) {
 	}
 	$assert_phpcs_reports( $fixtures[ $profile_ruleset ], $fixtures['compatInvalid'], '/^PHPCompatibility\./', 'PHPCompatibilityWP failed to report syntax outside testVersion' );
 	$assert_phpcs_reports( $fixtures[ $profile_ruleset ], $fixtures['prefixInvalid'], '/^WordPress\.NamingConventions\.PrefixAllGlobals\.NonPrefixedFunctionFound$/', 'The consumer-local prefix rule failed to report a non-prefixed global' );
+}
+
+// Guard against silently disabling PHPCompatibilityWP when testVersion is unset or empty.
+$require_test_version_source = 'RANWordPress.Compatibility.RequireTestVersion.Missing';
+$collect_messages            = static function ( array $report ): array {
+	$messages = array();
+	foreach ( $report['files'] as $file ) {
+		if ( isset( $file['messages'] ) && is_array( $file['messages'] ) ) {
+			$messages = array_merge( $messages, $file['messages'] );
+		}
+	}
+	return $messages;
+};
+$assert_missing_test_version = static function ( string $standard, string $fixture, string $description, bool $exact_only = true ) use ( $run_phpcs, $collect_messages, $require_test_version_source ): void {
+	list($command_status, $report) = $run_phpcs( $standard, $fixture, true );
+	$messages                      = $collect_messages( $report );
+	$matching                      = array_values(
+		array_filter(
+			$messages,
+			static function ( array $diagnostic ) use ( $require_test_version_source ): bool {
+				return ( $diagnostic['source'] ?? null ) === $require_test_version_source
+					&& ( $diagnostic['type'] ?? null ) === 'ERROR'
+					&& false === ( $diagnostic['fixable'] ?? null );
+			}
+		)
+	);
+	if ( 0 === $command_status || 1 !== count( $matching ) || ( $exact_only && ( 1 !== $command_status || 1 !== count( $messages ) ) ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime. Encode machine-readable fixture data or CLI diagnostics without WordPress helpers.
+		fwrite( STDERR, $description . ":\n" . json_encode( $report, JSON_PRETTY_PRINT ) . "\n" );
+		exit( 1 );
+	}
+};
+
+foreach ( array( 'RANWordPress', 'RANWordPressPlugin', 'RANWordPressLibrary' ) as $wp_standard ) {
+	$assert_missing_test_version(
+		$wp_standard,
+		$fixtures['wordpress'],
+		sprintf( '%s failed to report missing testVersion as a single non-fixable error with -n', $wp_standard )
+	);
+}
+
+$assert_missing_test_version(
+	'RANWordPressPlugin',
+	$fixtures['compatPhp83'],
+	'RANWordPressPlugin silently accepted PHP 8.3 syntax when testVersion was unset',
+	false
+);
+$assert_missing_test_version(
+	'RANWordPress',
+	$fixtures['multiTag'],
+	'RANWordPress must report missing testVersion exactly once per multi-tag PHP file',
+	false
+);
+$assert_missing_test_version(
+	'RANWordPress',
+	$fixtures['shortEcho'],
+	'RANWordPress failed to report missing testVersion for a short-echo-tag PHP file',
+	false
+);
+
+foreach ( array( 'testVersion', 'testversion' ) as $runtime_key ) {
+	list($command_status, $report) = $run_phpcs(
+		'RANWordPressPlugin',
+		$fixtures['compatPhp83'],
+		true,
+		array( '--runtime-set', $runtime_key, '8.2-' )
+	);
+	$sources                       = array_column( $collect_messages( $report ), 'source' );
+	if ( 0 === $command_status
+		|| in_array( $require_test_version_source, $sources, true )
+		|| ! in_array( 'PHPCompatibility.Classes.NewTypedConstants.Found', $sources, true )
+		|| ! in_array( 'PHPCompatibility.FunctionUse.NewFunctions.json_validateFound', $sources, true )
+	) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime. Encode machine-readable fixture data or CLI diagnostics without WordPress helpers.
+		fwrite( STDERR, sprintf( "Setting %s=8.2- did not activate PHPCompatibilityWP cleanly:\n%s\n", $runtime_key, json_encode( $report, JSON_PRETTY_PRINT ) ) );
+		exit( 1 );
+	}
+}
+
+$test_version_ruleset_cases = array(
+	'omitted'                  => '',
+	'empty'                    => '<config name="testVersion" value=""/>',
+	'whitespace'               => '<config name="testVersion" value="   "/>',
+	'zero'                     => '<config name="testVersion" value="0"/>',
+	'padded zero'              => '<config name="testVersion" value=" 0 "/>',
+	'whitespace shadows lower' => '<config name="testVersion" value="   "/><config name="testversion" value="8.2-"/>',
+);
+foreach ( $test_version_ruleset_cases as $case_label => $config_xml ) {
+	$case_ruleset = "<?xml version=\"1.0\"?>\n<ruleset name=\"RAN Missing TestVersion Case\">\n    " . $config_xml . "\n    <rule ref=\"RANWordPressPlugin\"/>\n</ruleset>\n";
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Write exact disposable fixture or configuration bytes in this CLI-only test.
+	if ( false === file_put_contents( $fixtures['testVersionRuleset'], $case_ruleset ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
+		fwrite( STDERR, "Could not write the testVersion case ruleset.\n" );
+		exit( 1 );
+	}
+	$assert_missing_test_version(
+		$fixtures['testVersionRuleset'],
+		$fixtures['wordpress'],
+		sprintf( 'Consumer ruleset with %s testVersion escaped the guard', $case_label )
+	);
+}
+
+$test_version_valid_ruleset_cases = array(
+	'empty falls back to lowercase' => '<config name="testVersion" value=""/><config name="testversion" value="7.4-"/>',
+	'trimmed range'                 => '<config name="testVersion" value=" 7.4- "/>',
+);
+foreach ( $test_version_valid_ruleset_cases as $case_label => $config_xml ) {
+	$case_ruleset = "<?xml version=\"1.0\"?>\n<ruleset name=\"RAN Valid TestVersion Case\">\n    " . $config_xml . "\n    <rule ref=\"RANWordPressPlugin\"/>\n</ruleset>\n";
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Write exact disposable fixture or configuration bytes in this CLI-only test.
+	if ( false === file_put_contents( $fixtures['testVersionRuleset'], $case_ruleset ) ) {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
+		fwrite( STDERR, "Could not write the valid testVersion case ruleset.\n" );
+		exit( 1 );
+	}
+	$assert_phpcs_passes(
+		$fixtures['testVersionRuleset'],
+		$fixtures['wordpress'],
+		sprintf( 'Consumer ruleset with %s testVersion was unexpectedly rejected', $case_label )
+	);
 }
 
 require __DIR__ . '/owned-methods.php';
