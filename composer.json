@@ -19,6 +19,11 @@
         "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2",
         "phpstan/phpstan": "^2.2.16"
     },
+    "suggest": {
+        "phpcompatibility/php-compatibility": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 10.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+        "phpcompatibility/phpcompatibility-paragonie": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 2.0.0-alpha2 until PHPCompatibilityWP 3.x is stable).",
+        "phpcompatibility/phpcompatibility-wp": "Required for RANWordPress, RANWordPressPlugin, and RANWordPressLibrary (pin reviewed 3.0.0-alpha2 until stable 3.x can move into require)."
+    },
     "config": {
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true

@@ -6,6 +6,7 @@
 
     <!-- Consumers must set testVersion to their declared supported PHP range. -->
     <rule ref="PHPCompatibilityWP"/>
+    <rule ref="RANWordPress.Compatibility.RequireTestVersion"/>
 
     <rule ref="WordPress-Extra">
         <!-- RAN PHP uses PSR-4 class filenames; identity/prefix policy remains repository-local. -->
