@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/RocketsAreNostalgic/ran-coding-standards/compare/v1.0.3...v1.1.0) (2026-12-11)
+
+
+### Features
+
+* **security:** add opt-in RANSecurity strict PCRE anchor sniff ([#22](https://github.com/RocketsAreNostalgic/ran-coding-standards/issues/22)) ([61df34e](https://github.com/RocketsAreNostalgic/ran-coding-standards/commit/61df34ec0a4c0ec70c9f03fd85e8f5ba28bc4722))
+
+
+### Bug Fixes
+
+* **ruleset:** guard testVersion and suggest PHPCompatibilityWP ([#25](https://github.com/RocketsAreNostalgic/ran-coding-standards/issues/25)) ([a93aff0](https://github.com/RocketsAreNostalgic/ran-coding-standards/commit/a93aff08290fd4b253fc34ba82ec4afb004d03e5))
+
 ## [1.0.3](https://github.com/RocketsAreNostalgic/ran-coding-standards/compare/v1.0.2...v1.0.3) (2026-10-09)
 
 
