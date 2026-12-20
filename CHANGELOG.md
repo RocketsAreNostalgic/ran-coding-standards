@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/RocketsAreNostalgic/ran-coding-standards/compare/v1.1.0...v2.0.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **composer:** rename to rocketsarenostalgic/coding-standards ([#28](https://github.com/RocketsAreNostalgic/ran-coding-standards/issues/28))
+
+### Features
+
+* **composer:** rename to rocketsarenostalgic/coding-standards ([#28](https://github.com/RocketsAreNostalgic/ran-coding-standards/issues/28)) ([5a84661](https://github.com/RocketsAreNostalgic/ran-coding-standards/commit/5a8466120420749353e25ac8294ac05519f2cf99))
+
 ## [1.1.0](https://github.com/RocketsAreNostalgic/ran-coding-standards/compare/v1.0.3...v1.1.0) (2026-12-11)
 
 
