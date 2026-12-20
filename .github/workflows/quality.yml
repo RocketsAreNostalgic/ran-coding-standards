@@ -72,7 +72,7 @@ jobs:
               url: $package,
               options: {
                 symlink: false,
-                versions: {"ran/coding-standards": "dev-under-test"}
+                versions: {"rocketsarenostalgic/coding-standards": "dev-under-test"}
               }
             }]
           }' tests/consumer.json > "$consumer/composer.json"

@@ -6,7 +6,7 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "package-name": "ran/coding-standards",
+      "package-name": "rocketsarenostalgic/coding-standards",
       "changelog-path": "CHANGELOG.md",
       "initial-version": "1.0.0"
     }
