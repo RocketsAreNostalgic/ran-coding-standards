@@ -3,7 +3,7 @@
     "description": "Consumer-root installation contract for the shared standards.",
     "license": "MIT",
     "require-dev": {
-        "ran/coding-standards": "dev-under-test",
+        "rocketsarenostalgic/coding-standards": "dev-under-test",
         "phpcompatibility/php-compatibility": "10.0.0-alpha2",
         "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
         "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2"

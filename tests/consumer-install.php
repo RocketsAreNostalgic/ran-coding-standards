@@ -97,7 +97,7 @@ $install_consumer = static function ( string $dir, array $require_dev ) use ( $r
 				'options' => array(
 					'symlink'  => false,
 					'versions' => array(
-						'ran/coding-standards' => '1.0.0',
+						'rocketsarenostalgic/coding-standards' => '2.0.0',
 					),
 				),
 			),
@@ -127,14 +127,14 @@ $install_consumer = static function ( string $dir, array $require_dev ) use ( $r
 
 	if ( 0 !== $command_status ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
-		fwrite( STDERR, "Consumer root could not install ran/coding-standards:\n" . implode( "\n", $output ) . "\n" );
+		fwrite( STDERR, "Consumer root could not install rocketsarenostalgic/coding-standards:\n" . implode( "\n", $output ) . "\n" );
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- This integer is a process exit status, not rendered output.
 		exit( $command_status );
 	}
 
-	if ( ! is_file( $dir . '/vendor/ran/coding-standards/composer.json' ) ) {
+	if ( ! is_file( $dir . '/vendor/rocketsarenostalgic/coding-standards/composer.json' ) ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
-		fwrite( STDERR, "The consumer fixture did not install ran/coding-standards.\n" );
+		fwrite( STDERR, "The consumer fixture did not install rocketsarenostalgic/coding-standards.\n" );
 		exit( 1 );
 	}
 
@@ -188,7 +188,7 @@ $stable_dir = $tmp . '/stable-only';
 $installed  = $install_consumer(
 	$stable_dir,
 	array(
-		'ran/coding-standards' => '1.0.0',
+		'rocketsarenostalgic/coding-standards' => '2.0.0',
 	)
 );
 
@@ -201,17 +201,17 @@ foreach ( array_merge( $php_compat_packages, array( 'phpstan/phpstan' ) ) as $de
 }
 
 // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local repository or fixture bytes without requiring a WordPress runtime.
-$installed_manifest_raw = file_get_contents( $stable_dir . '/vendor/ran/coding-standards/composer.json' );
+$installed_manifest_raw = file_get_contents( $stable_dir . '/vendor/rocketsarenostalgic/coding-standards/composer.json' );
 $installed_manifest     = false !== $installed_manifest_raw ? json_decode( $installed_manifest_raw, true ) : null;
 if ( ! is_array( $installed_manifest ) || ! isset( $installed_manifest['suggest'] ) || ! is_array( $installed_manifest['suggest'] ) ) {
 	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
-	fwrite( STDERR, "Installed ran/coding-standards composer.json does not declare suggest metadata.\n" );
+	fwrite( STDERR, "Installed rocketsarenostalgic/coding-standards composer.json does not declare suggest metadata.\n" );
 	exit( 1 );
 }
 foreach ( $php_compat_packages as $suggested_package ) {
 	if ( ! isset( $installed_manifest['suggest'][ $suggested_package ] ) || '' === trim( (string) $installed_manifest['suggest'][ $suggested_package ] ) ) {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write process-local CLI diagnostics to STDOUT or STDERR without a WordPress runtime.
-		fwrite( STDERR, sprintf( "Installed ran/coding-standards composer.json is missing suggest metadata for %s.\n", $suggested_package ) );
+		fwrite( STDERR, sprintf( "Installed rocketsarenostalgic/coding-standards composer.json is missing suggest metadata for %s.\n", $suggested_package ) );
 		exit( 1 );
 	}
 }
@@ -271,7 +271,7 @@ $wp_installed = $install_consumer(
 	$wp_dir,
 	array_merge(
 		array(
-			'ran/coding-standards' => '1.0.0',
+			'rocketsarenostalgic/coding-standards' => '2.0.0',
 		),
 		$wp_compat_require_dev
 	)

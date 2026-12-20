@@ -79,7 +79,7 @@ A consumer can install the package from a root that keeps Composer's default sta
 ```json
 {
     "require-dev": {
-        "ran/coding-standards": "^1.0",
+        "rocketsarenostalgic/coding-standards": "^2.0",
         "phpcompatibility/php-compatibility": "10.0.0-alpha2",
         "phpcompatibility/phpcompatibility-paragonie": "2.0.0-alpha2",
         "phpcompatibility/phpcompatibility-wp": "3.0.0-alpha2"

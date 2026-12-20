@@ -1,5 +1,5 @@
 {
-    "name": "ran/coding-standards",
+    "name": "rocketsarenostalgic/coding-standards",
     "description": "Shared PHP and WordPress coding standards for Rockets Are Nostalgic projects.",
     "type": "phpcodesniffer-standard",
     "license": "MIT",
